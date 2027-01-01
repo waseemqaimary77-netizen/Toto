@@ -5,6 +5,8 @@ import { today, fmt, short, daysLeft2027, weekDays, parse, DAYS } from '../lib/d
 import { dayScore, tasksOn, statusOn, habitDue, habitDone, sum, pct, upcoming, goalProgress } from '../lib/logic';
 import { Card, useNow, openForm, toast, MOODS, celebrate } from '../ui/kit';
 import { writeDay } from './Journal';
+import YearWord from '../ui/YearWord';
+import { Flower, stage } from './Garden';
 import { Ring, Meter } from '../ui/charts';
 import { addTask, toggleTask } from './Tasks';
 import { addWater, Cup } from './Water';
@@ -110,6 +112,11 @@ export default function Home({ go }: { go: (p: string) => void }) {
       <div className="relative mt-3 grid grid-cols-7 gap-1">{weekDays(d).map(x => <button key={x} className={'day ' + (x === d ? 'now' : '')} aria-label={'افتحي ' + fmt(x)} onClick={() => go('planner')}><span>{DAYS[parse(x).getDay()].replace('ال', '')}</span><b className="text-base">{parse(x).getDate()}</b><i className="h-1.5 w-1.5 rounded-full" style={{ background: tasksOn(data, x).length || data.events.some(e => e.date === x) ? '#c9a45c' : 'transparent' }} /></button>)}</div>
     </section>
     <div className="grid grid-cols-4 gap-2">{([['water', 'الماء', pct(water, s.water) + '%', <LuDroplet />, '#3d8fc4'], ['tasks', 'المهام', `${done}/${tasks.length}`, <LuListTodo />, '#c4447a'], ['worship', 'الصلاة', `${data.prayers[d]?.length ?? 0}/5`, <LuMoonStar />, '#4f9d8a'], ['habits', 'العادات', `${habits.filter(h => habitDone(h, d)).length}/${habits.length}`, <LuRepeat />, '#8e6bb0']] as [string, string, string, React.ReactNode, string][]).map(([p, l, v, i, c]) => <button key={p} className="card tile !p-2" aria-label={`ملخص ${l} ${v}`} onClick={() => go(p)}><span className="orb !h-9 !w-9" style={{ background: c }}>{i}</span><b className="text-base" dir="ltr">{v}</b><span className="text-[11px] text-soft">{l}</span></button>)}</div>
+    <YearWord />
+    <button className="card flex flex-col gap-1 text-right transition active:scale-[.98]" aria-label="افتحي حديقة توتو" onClick={() => go('garden')}>
+      <span><b>حديقة توتو</b> <span className="text-xs text-soft">أنجزي يومكِ لتتفتح زهرته</span></span>
+      <span className="flex w-full justify-between">{weekDays(d).map(x => <Flower key={x} s={x > d || x < '2027-01-01' ? 0 : stage(dayScore(data, x))} size={36} />)}</span>
+    </button>
     <Companion />
     <div ref={root} className="flex flex-col gap-2.5 md:block md:columns-2 md:gap-2.5">
       {order.map((k, i) => { const off = s.hidden.includes(k); if (off && !edit) return null;

@@ -6,7 +6,7 @@ import { b64, unb64, deriveKey, seal, unseal } from './crypto';
 export const CARDS: Record<string, string> = { progress: 'إنجاز اليوم', water: 'الماء', kcal: 'الأكل', sleep: 'النوم', prayers: 'الصلوات', dhikr: 'الأذكار والورد', ayah: 'آية اليوم', tasks: 'المهام', habits: 'العادات', events: 'المواعيد', mood: 'مزاجي', goals: 'الأهداف', quote: 'عبارة اليوم', quick: 'إضافة سريعة' };
 
 export const defaults = (): Data => ({
-  settings: { theme: 'light', accent: 'rose', currency: 'د.إ', water: 2000, cup: 250, kcal: 1800, sleep: 8, pages: 10, booksYear: 12, tasbih: 33, wird: 4, budgets: {}, saveMonth: 0, saveYear: 0, arrange: Object.keys(CARDS), hidden: ['quick', 'progress'] },
+  settings: { theme: 'light', accent: 'rose', currency: 'د.إ', water: 2000, cup: 250, kcal: 1800, sleep: 8, pages: 10, booksYear: 12, tasbih: 33, wird: 4, budgets: {}, saveMonth: 0, saveYear: 0, arrange: Object.keys(CARDS), hidden: ['quick', 'progress'], word: '' },
   tasks: [], events: [], water: [], meals: [], txns: [], goals: [], habits: [], journal: [], sleep: [], books: [], courses: [], reminders: [],
   prayers: {}, adhkar: {}, tasbih: {}, wird: {}, worshipGoals: [], dayNotes: {}, favorites: [], images: {}, photo: '',
 });

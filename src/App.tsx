@@ -12,6 +12,7 @@ import { addEvent } from './pages/Calendar';
 import { addHabit } from './pages/Habits';
 import { writeDay } from './pages/Journal';
 import Home from './pages/Home';
+import Garden from './pages/Garden';
 import Guide from './pages/Guide';
 import Tasks from './pages/Tasks';
 import Worship from './pages/Worship';
@@ -30,11 +31,12 @@ import Settings, { ACCENTS } from './pages/Settings';
 import { Monogram } from './ui/cute';
 
 const PAGES: Record<string, [string, any, any]> = {
+  garden: ['حديقة توتو', LuFlower2, Garden],
   home: ['الرئيسية', LuHouse, Home], tasks: ['المهام', LuListTodo, Tasks], worship: ['العبادة', LuMoonStar, Worship], calendar: ['التقويم', LuCalendarDays, Calendar],
   water: ['الماء', LuDroplet, Water], food: ['التغذية', LuApple, Food], planner: ['المخطط', LuCalendarRange, Planner], goals: ['الأهداف', LuTarget, Goals], habits: ['العادات', LuRepeat, Habits],
   journal: ['يومياتي', LuNotebookPen, Journal], ayat: ['الآيات', LuBookHeart, Ayat], sleep: ['النوم', LuBed, Sleep], reading: ['القراءة', LuBookOpen, Reading], reports: ['التقارير', LuChartPie, Reports], settings: ['الإعدادات', LuSettings, Settings], guide: ['دليل الاستخدام', LuBookOpen, Guide],
 };
-const GROUPS: [string, string[]][] = [['يومي', ['calendar', 'water', 'food', 'sleep', 'habits', 'planner']], ['أهدافي ونموّي', ['goals', 'reading']], ['لقلبي', ['ayat', 'journal']], ['التطبيق', ['guide', 'reports', 'settings']]];
+const GROUPS: [string, string[]][] = [['يومي', ['calendar', 'water', 'food', 'sleep', 'habits', 'planner']], ['أهدافي ونموّي', ['garden', 'goals', 'reading']], ['لقلبي', ['ayat', 'journal']], ['التطبيق', ['guide', 'reports', 'settings']]];
 const NAV = ['home', 'tasks', 'worship'];
 const route = () => { const h = location.hash.slice(1); return PAGES[h] || h === 'more' ? h : 'home'; };
 
