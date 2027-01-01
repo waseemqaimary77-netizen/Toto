@@ -60,6 +60,14 @@ function Dhikr({ date }: { date: string }) {
 // لون لكل مجموعة: صحتي، عبادتي، يومي، أنا
 const HUE: Record<string, string> = { water: '#3d8fc4', kcal: '#3d8fc4', sleep: '#3d8fc4', prayers: '#4f9d8a', dhikr: '#4f9d8a', ayah: '#4f9d8a', tasks: '#c4447a', habits: '#c4447a', events: '#c4447a', mood: '#8e6bb0', goals: '#8e6bb0', progress: '#c9a227', quote: '#c9a227', quick: '#c9a227' };
 
+// أقسام الرئيسية: كل ما يخص موضوعاً واحداً في مكان واحد
+const GROUPS: [string, string, string, string[]][] = [
+  ['صحتي', '💧', '#3d8fc4', ['water', 'kcal', 'sleep']],
+  ['ديني', '🕌', '#4f9d8a', ['prayers', 'dhikr', 'ayah']],
+  ['يومي', '✅', '#c4447a', ['tasks', 'habits', 'events', 'progress', 'quick']],
+  ['لنفسي', '🌸', '#8e6bb0', ['mood', 'goals', 'quote']],
+];
+
 export default function Home({ go }: { go: (p: string) => void }) {
   const data = useData(), now = useNow(), d = today(), s = data.settings;
   const [edit, setEdit] = useState(false);
@@ -94,8 +102,10 @@ export default function Home({ go }: { go: (p: string) => void }) {
     root.current?.querySelectorAll('[data-reveal]:not(.seen)').forEach(el => io.observe(el));
     return () => io.disconnect();
   });
+  // ترتيب المستخدمة محفوظ داخل كل قسم
   const order = [...s.arrange.filter(k => cards[k]), ...Object.keys(CARDS).filter(k => !s.arrange.includes(k))];
-  const move = (k: string, dir: number) => update('settings', st => { const a = [...order], i = a.indexOf(k), j = i + dir; if (j < 0 || j >= a.length) return st; [a[i], a[j]] = [a[j], a[i]]; return { ...st, arrange: a }; });
+  const inGroup = (keys: string[]) => order.filter(k => keys.includes(k));
+  const move = (k: string, keys: string[], dir: number) => update('settings', st => { const g = inGroup(keys), other = g[g.indexOf(k) + dir]; if (!other) return st; const a = [...order], i = a.indexOf(k), j = a.indexOf(other); [a[i], a[j]] = [a[j], a[i]]; return { ...st, arrange: a }; });
   const toggle = (k: string) => update('settings', st => ({ ...st, hidden: st.hidden.includes(k) ? st.hidden.filter(x => x !== k) : [...st.hidden, k] }));
 
   return <>
@@ -113,14 +123,22 @@ export default function Home({ go }: { go: (p: string) => void }) {
     </section>
     <div className="grid grid-cols-4 gap-2">{([['water', 'الماء', pct(water, s.water) + '%', <LuDroplet />, '#3d8fc4'], ['tasks', 'المهام', `${done}/${tasks.length}`, <LuListTodo />, '#c4447a'], ['worship', 'الصلاة', `${data.prayers[d]?.length ?? 0}/5`, <LuMoonStar />, '#4f9d8a'], ['habits', 'العادات', `${habits.filter(h => habitDone(h, d)).length}/${habits.length}`, <LuRepeat />, '#8e6bb0']] as [string, string, string, React.ReactNode, string][]).map(([p, l, v, i, c]) => <button key={p} className="card tile !p-2" aria-label={`ملخص ${l} ${v}`} onClick={() => go(p)}><span className="orb !h-9 !w-9" style={{ background: c }}>{i}</span><b className="text-base" dir="ltr">{v}</b><span className="text-[11px] text-soft">{l}</span></button>)}</div>
     <YearWord />
+    <div ref={root} className="flex flex-col gap-4">
+      {GROUPS.map(([name, icon, color, keys]) => { const list = inGroup(keys).filter(k => edit || !s.hidden.includes(k)), me = name === 'لنفسي'; if (!list.length && !me) return null;
+        return <section key={name} aria-label={name} className="flex flex-col gap-2">
+          <h2 className="flex items-center gap-2 px-1 text-lg font-extrabold"><span aria-hidden className="flex h-9 w-9 items-center justify-center rounded-2xl text-base" style={{ background: color + '2e' }}>{icon}</span>{name}<i aria-hidden className="h-0.5 flex-1 rounded-full" style={{ background: `linear-gradient(to left, ${color}, transparent)` }} /></h2>
+          <div className="flex flex-col gap-2 md:block md:columns-2">
+            {list.map(k => { const off = s.hidden.includes(k), i = inGroup(keys).indexOf(k);
+              return <div key={k} id={'c-' + k} data-reveal style={{ '--hue': HUE[k] } as React.CSSProperties} className={'grp min-w-0 break-inside-avoid md:mb-2 ' + (off ? 'opacity-45' : '')}>{edit && <div className="mb-1 flex items-center gap-1 text-sm"><b>{CARDS[k]}</b><span className="ms-auto" /><button className="ib" aria-label={'رفع ' + CARDS[k]} disabled={!i} onClick={() => move(k, keys, -1)}><LuArrowUp /></button><button className="ib" aria-label={'خفض ' + CARDS[k]} disabled={i === inGroup(keys).length - 1} onClick={() => move(k, keys, 1)}><LuArrowDown /></button><button className="ib" aria-label={'إظهار أو إخفاء ' + CARDS[k]} onClick={() => toggle(k)}>{off ? <LuEyeOff /> : <LuEye />}</button></div>}{cards[k]}</div>; })}
+          </div>
+          {me && <>
     <button className="card flex flex-col gap-1 text-right transition active:scale-[.98]" aria-label="افتحي حديقة توتو" onClick={() => go('garden')}>
       <span><b>حديقة توتو</b> <span className="text-xs text-soft">أنجزي يومكِ لتتفتح زهرته</span></span>
       <span className="flex w-full justify-between">{weekDays(d).map(x => <Flower key={x} s={x > d || x < '2027-01-01' ? 0 : stage(dayScore(data, x))} size={36} />)}</span>
     </button>
     <Companion />
-    <div ref={root} className="flex flex-col gap-2.5 md:block md:columns-2 md:gap-2.5">
-      {order.map((k, i) => { const off = s.hidden.includes(k); if (off && !edit) return null;
-        return <div key={k} id={'c-' + k} data-reveal style={{ '--hue': HUE[k] } as React.CSSProperties} className={'grp min-w-0 break-inside-avoid md:mb-2.5 ' + (off ? 'opacity-45' : '')}>{edit && <div className="mb-1 flex items-center gap-1 text-sm"><b>{CARDS[k]}</b><span className="ms-auto" /><button className="ib" aria-label={'رفع ' + CARDS[k]} disabled={!i} onClick={() => move(k, -1)}><LuArrowUp /></button><button className="ib" aria-label={'خفض ' + CARDS[k]} onClick={() => move(k, 1)}><LuArrowDown /></button><button className="ib" aria-label={'إظهار أو إخفاء ' + CARDS[k]} onClick={() => toggle(k)}>{off ? <LuEyeOff /> : <LuEye />}</button></div>}{cards[k]}</div>; })}
+          </>}
+        </section>; })}
     </div>
     <button className="btn2 self-center text-sm" onClick={() => go('guide')}>📘 دليل الاستخدام</button>
     <button className="btn2 flex items-center gap-2 self-center text-sm" onClick={() => setEdit(!edit)}><LuSettings2 />{edit ? 'تم الترتيب' : 'تخصيص البطاقات'}</button>
