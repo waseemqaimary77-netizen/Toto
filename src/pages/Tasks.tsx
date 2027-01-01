@@ -5,6 +5,7 @@ import { tasksOn, statusOn, pct } from '../lib/logic';
 import type { Task, Status } from '../lib/types';
 import { Card, Acts, Empty, Tabs, DateNav, openForm, remove, upsert, toast, celebrate, Add } from '../ui/kit';
 import { Ring } from '../ui/charts';
+import { Swipe } from '../ui/touch';
 
 export const CATS = ['شخصي', 'دراسة', 'عمل', 'صحة', 'عائلة', 'عبادة'];
 export const STATUS: [string, string][] = [['new', 'جديدة'], ['doing', 'قيد التنفيذ'], ['done', 'مكتملة'], ['later', 'مؤجلة']];
@@ -30,12 +31,12 @@ export function moveTask(t: Task, from: string, to: string) {
 
 export function TaskRow({ t, date }: { t: Task; date: string }) {
   const st = statusOn(t, date);
-  return <div className="row items-start"><input type="checkbox" aria-label={'إنجاز ' + t.title} className="mt-1" checked={st === 'done'} onChange={() => toggleTask(t, date)} />
+  return <Swipe onRight={() => toggleTask(t, date)} onLeft={() => remove('tasks', t.id, t.repeat !== 'none')}><div className="row items-start"><input type="checkbox" aria-label={'إنجاز ' + t.title} className="mt-1" checked={st === 'done'} onChange={() => toggleTask(t, date)} />
     <div className="min-w-0 flex-1"><p className={st === 'done' ? 'line-through text-soft' : 'font-semibold'}><i className="me-1.5 inline-block h-2 w-2 rounded-full" style={{ background: PRIO[t.priority][1] }} />{t.title}</p>
       <p className="text-xs text-soft">{t.category} · {PRIO[t.priority][0]} {t.time && '· ' + t.time} {t.repeat !== 'none' && '· متكررة'}</p>{t.details && <p className="text-xs">{t.details}</p>}
       <div className="mt-1 flex flex-wrap gap-2"><select aria-label="الحالة" className="mini" value={st} onChange={e => setStatus(t, date, e.target.value as Status)}>{STATUS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
         <label className="mini">نقل <input type="date" aria-label="نقل إلى يوم" className="w-6 bg-transparent" value="" onChange={e => moveTask(t, date, e.target.value)} /></label></div></div>
-    <Acts edit={() => addTask(t)} del={() => remove('tasks', t.id)} /></div>;
+    <Acts edit={() => addTask(t)} del={() => remove('tasks', t.id)} /></div></Swipe>;
 }
 
 export default function Tasks() {
@@ -50,6 +51,7 @@ export default function Tasks() {
     <DateNav value={date} onChange={setDate} prev={addDays(date, -step)} next={addDays(date, step)} />
     <Tabs items={[['all', 'الكل'], ...CATS.map(c => [c, c] as [string, string])]} value={cat} onChange={setCat} />
     <Card><div className="flex items-center gap-4"><Ring value={pct(all.filter(x => x === 'done').length, all.length)} size={96} /><div className="grid flex-1 grid-cols-2 gap-1 text-sm">{STATUS.map(([k, l]) => <span key={k}>{l}: <b>{all.filter(x => x === k).length}</b></span>)}</div></div></Card>
+    {!!all.length && <p className="text-center text-xs text-soft">اسحبي المهمة يميناً لإنجازها، ويساراً لحذفها</p>}
     {rows.filter(([, l]) => l.length).map(([d, l]) => <Card key={d} title={fmt(d)}>{l.map(t => <TaskRow key={t.id} t={t} date={d} />)}</Card>)}
     {!all.length && <Empty text="لا مهام هنا. يومكِ مفتوح 🌸" />}
   </>;

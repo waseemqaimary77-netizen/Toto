@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { useSwipeNav } from './ui/touch';
 import { LuHouse, LuListTodo, LuMoonStar, LuCalendarDays, LuLayoutGrid, LuDroplet, LuApple, LuCalendarRange, LuTarget, LuRepeat, LuNotebookPen, LuBed, LuBookOpen, LuChartPie, LuSettings, LuBookHeart, LuSunMoon, LuChevronRight, LuPlus, LuDelete, LuUtensils, LuSprout, LuPenLine, LuCalendarPlus, LuCircleCheckBig, LuFlower2 } from 'react-icons/lu';
 import { boot, unlock, useData, getData, setErrorHandler, update, hasPin } from './lib/store';
 import { today, pad } from './lib/date';
@@ -118,6 +119,7 @@ export default function App() {
   useEffect(() => { let at = 0; const f = () => { if (document.hidden) at = Date.now(); else if (at && hasPin() && Date.now() - at > 120000) location.reload(); }; document.addEventListener('visibilitychange', f); return () => document.removeEventListener('visibilitychange', f); }, []);
   useReminders(state === 'ready');
   useSparks();
+  useSwipeNav(['home', 'tasks', 'worship', 'more'], state === 'ready' ? page : '', p => { location.hash = p; });
 
   if (state === 'splash') return <div className="hero splash flex min-h-dvh flex-col items-center justify-center gap-4 text-white"><span className="bloom"><Monogram size={128} /></span><h1 className="gold-text text-5xl font-extrabold">توتو</h1><p className="text-sm tracking-[.5em] opacity-80" dir="ltr">TOTO 2027</p><p>عالمكِ الخاص، يزهر يوماً بعد يوم</p><i className="shimmer mt-4 h-0.5 w-40 rounded-full" style={{ backgroundImage: 'linear-gradient(90deg,#ffffff22,#f7e3ae,#ffffff22)' }} /></div>;
   if (state === 'error') return <p className="p-8 text-center">تعذّر فتح التخزين المحلي. أوقفي التصفح الخاص ثم أعيدي المحاولة.</p>;

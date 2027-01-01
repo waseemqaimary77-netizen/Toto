@@ -33,6 +33,7 @@ export const MOODS = ['سعيدة', 'هادئة', 'ممتنّة', 'متحمّس�
 function FormModal({ spec }: { spec: FormSpec }) {
   const [v, setV] = useState<any>(() => ({ ...Object.fromEntries(spec.fields.map(f => [f.n, f.t === 'days' ? [0, 1, 2, 3, 4, 5, 6] : f.t === 'images' ? [] : f.t === 'select' || f.t === 'icon' ? f.o![0][0] : f.t === 'color' ? COLORS[0] : ''])), ...spec.init }));
   const [err, setErr] = useState('');
+  const grab = React.useRef(0);
   const [busy, setBusy] = useState(false);
   const up = (n: string, x: any) => setV((s: any) => ({ ...s, [n]: x }));
   const pick = async (f: Field, files: FileList | null) => {
@@ -61,6 +62,7 @@ function FormModal({ spec }: { spec: FormSpec }) {
   return (
     <div className="fixed inset-0 z-40 flex items-end justify-center bg-black/45 sm:items-center" onClick={() => set({ form: undefined })}>
       <form onSubmit={submit} onClick={e => e.stopPropagation()} role="dialog" aria-label={spec.title} className="rise flex max-h-[92dvh] w-full max-w-lg flex-col gap-3 overflow-y-auto rounded-t-3xl bg-card p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:rounded-3xl">
+        <div data-grab aria-hidden className="-mt-3 flex justify-center py-2" style={{ touchAction: 'none' }} onTouchStart={e => { grab.current = e.touches[0].clientY; }} onTouchEnd={e => { if (e.changedTouches[0].clientY - grab.current > 60) set({ form: undefined }); }}><i className="h-1.5 w-12 rounded-full bg-[var(--line)]" /></div>
         <div className="flex items-center justify-between"><h2 className="text-lg font-bold">{spec.title}</h2><button type="button" aria-label="إغلاق" className="ib" onClick={() => set({ form: undefined })}><LuX /></button></div>
         {spec.fields.map(f => (
           <div key={f.n} className="flex flex-col gap-1 text-sm">
